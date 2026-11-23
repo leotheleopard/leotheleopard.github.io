@@ -19,32 +19,40 @@ let Pz,F,X,EA,cell=[],cur={y:0,x:0,d:0};
 const EXPL=/\b(fuck|shit|cock|dick|pussy|slut|whor|rape|nigg|fag|cunt|porn|sex|penis|vagin|tits|boob|nazi|blowjob|horny|dildo|bitch|bastard|asshole|retard|suicid|molest|incest|pedo)|\b(cum|anal|kill|piss|ass)\b/i;
 const udLines=()=>{try{return JSON.parse(localStorage.getItem('ud'))||[]}catch(_){return[]}};
 const loadUD=()=>parseBank(udLines().filter(l=>!$('#safe').checked||!EXPL.test(l)).join('\n'));
+let udStat='';
 async function fetchUD(calls){
- const have=new Set(udLines().map(l=>l.split('|')[0])),add=[];
- const res=await Promise.all(Array.from({length:calls},()=>fetch('https://api.urbandictionary.com/v0/random').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})));
- for(const j of res)for(const d of j.list||[]){
-  const raw=(d.word||'').trim().toUpperCase(),n=raw.replace(/[^A-Z]/g,'').length;
-  if(!/^[A-Z]+([ -][A-Z]+)*$/.test(raw)||n<3||n>13||have.has(raw)||!(d.thumbs_up>d.thumbs_down))continue;
-  let c=(d.definition||'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
-  if(/https?:/i.test(c))continue;
-  const m=c.match(/^.{15,}?[.!?](\s|$)/);if(m)c=m[0].trim();
-  if(c.length>110)c=c.slice(0,107).replace(/\s\S*$/,'')+'…';
-  for(const p of raw.split(/[ -]/))c=c.replace(new RegExp('\\b'+p+'\\w*','gi'),'___');
-  if(c.replace(/___/g,'').trim().length<10)continue;
-  c=(c[0].toUpperCase()+c.slice(1)).replace(/\|/g,'/');
-  add.push(raw+'|'+c+'|u');have.add(raw)}
+ const have=new Set(udLines().map(l=>l.split('|')[0])),add=[];let seen=0,fail='';
+ for(let i=0;i<calls;i++){
+  let j;
+  try{const r=await fetch('https://api.urbandictionary.com/v0/random',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
+  catch(e){fail=e.name+': '+e.message;continue}
+  for(const d of j.list||[]){
+   seen++;
+   const raw=(d.word||'').trim().toUpperCase(),n=raw.replace(/[^A-Z]/g,'').length;
+   if(!/^[A-Z]+([ -][A-Z]+)*$/.test(raw)||n<3||n>13||have.has(raw)||!(d.thumbs_up>d.thumbs_down))continue;
+   let c=(d.definition||'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
+   if(/https?:/i.test(c))continue;
+   const m=c.match(/^.{15,}?[.!?](\s|$)/);if(m)c=m[0].trim();
+   if(c.length>110)c=c.slice(0,107).replace(/\s\S*$/,'')+'…';
+   for(const p of raw.split(/[ -]/))c=c.replace(new RegExp('\\b'+p+'\\w*','gi'),'___');
+   if(c.replace(/___/g,'').trim().length<10)continue;
+   c=(c[0].toUpperCase()+c.slice(1)).replace(/\|/g,'/');
+   add.push(raw+'|'+c+'|u');have.add(raw)}
+ }
  try{localStorage.setItem('ud',JSON.stringify(udLines().concat(add).slice(-3000)))}catch(_){}
+ udStat='fetched '+seen+' entries, kept '+add.length+(fail?'; error: '+fail:'');
+ if(!seen&&fail)throw new Error(fail);
  return add.length}
 async function newPuzzle(){
  const v=$('#size').value,n=v==='r'?9+Math.random()*22|0:+v,th=$('#theme').value,ms=n>17?900:500;
  if(th==='u'){
   let b=loadUD(),err='';
   if(b.length<80){$('#bar').textContent='Fetching Urban Dictionary words…';try{await fetchUD(12)}catch(e){err=e.message}b=loadUD()}
-  if(b.length<12){$('#bar').textContent='Not enough Urban Dictionary words saved yet'+(err?' ('+err+')':'')+'. Connect to the internet and try again.';return}
+  if(b.length<12){$('#bar').textContent='Not enough Urban Dictionary words saved yet ('+(udStat||err||'no fetch made')+'). Connect to the internet and try again.';return}
   setPz(build(generate(n,n,b,'u',ms)));return}
  setPz(build(generate(n,n,BANK,th,ms,BANK2)));
 }
-$('#fm').onclick=async()=>{$('#bar').textContent='Fetching…';try{const k=await fetchUD(20);$('#bar').textContent='Added '+k+' words. '+loadUD().length+' saved on this phone.'}catch(e){$('#bar').textContent='Couldn’t fetch: '+e.message}};
+$('#fm').onclick=async()=>{$('#bar').textContent='Fetching…';try{const k=await fetchUD(20);$('#bar').textContent='Added '+k+' words ('+udStat+'). '+loadUD().length+' usable saved on this phone.'}catch(e){$('#bar').textContent='Couldn’t fetch: '+e.message}};
 function syncUD(){const u=$('#theme').value==='u';$('#fm').hidden=!u;$('#xl').hidden=!u}
 $('#theme').onchange=syncUD;syncUD();
 function setPz(pz,fill){
