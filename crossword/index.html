@@ -21,26 +21,29 @@ const udLines=()=>{try{return JSON.parse(localStorage.getItem('ud'))||[]}catch(_
 const loadUD=()=>parseBank(udLines().filter(l=>!$('#safe').checked||!EXPL.test(l)).join('\n'));
 let udStat='';
 async function fetchUD(calls){
- const have=new Set(udLines().map(l=>l.split('|')[0])),add=[];let seen=0,fail='';
+ const have=new Set(udLines().map(l=>l.split('|')[0])),add=[],R={word:0,len:0,dup:0,votes:0,link:0,clue:0};let seen=0,fail='',keys='';
  for(let i=0;i<calls;i++){
   let j;
   try{const r=await fetch('https://api.urbandictionary.com/v0/random',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
   catch(e){fail=e.name+': '+e.message;continue}
   for(const d of j.list||[]){
-   seen++;
-   const raw=(d.word||'').trim().toUpperCase(),n=raw.replace(/[^A-Z]/g,'').length;
-   if(!/^[A-Z]+([ -][A-Z]+)*$/.test(raw)||n<3||n>13||have.has(raw)||!(d.thumbs_up>d.thumbs_down))continue;
-   let c=(d.definition||'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
-   if(/https?:/i.test(c))continue;
+   seen++;if(!keys)keys=Object.keys(d).join(',');
+   const raw=String(d.word||'').trim().toUpperCase(),n=raw.replace(/[^A-Z]/g,'').length;
+   if(!/^[A-Z]+([ -][A-Z]+)*$/.test(raw)){R.word++;continue}
+   if(n<3||n>13){R.len++;continue}
+   if(have.has(raw)){R.dup++;continue}
+   if(+d.thumbs_up<+d.thumbs_down){R.votes++;continue}
+   let c=String(d.definition||'').replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
+   if(/https?:/i.test(c)){R.link++;continue}
    const m=c.match(/^.{15,}?[.!?](\s|$)/);if(m)c=m[0].trim();
    if(c.length>110)c=c.slice(0,107).replace(/\s\S*$/,'')+'…';
    for(const p of raw.split(/[ -]/))c=c.replace(new RegExp('\\b'+p+'\\w*','gi'),'___');
-   if(c.replace(/___/g,'').trim().length<10)continue;
+   if(c.replace(/___/g,'').trim().length<10){R.clue++;continue}
    c=(c[0].toUpperCase()+c.slice(1)).replace(/\|/g,'/');
    add.push(raw+'|'+c+'|u');have.add(raw)}
  }
  try{localStorage.setItem('ud',JSON.stringify(udLines().concat(add).slice(-3000)))}catch(_){}
- udStat='fetched '+seen+' entries, kept '+add.length+(fail?'; error: '+fail:'');
+ udStat='fetched '+seen+', kept '+add.length+'; skipped '+JSON.stringify(R)+(keys?'; fields: '+keys:'')+(fail?'; error: '+fail:'');
  if(!seen&&fail)throw new Error(fail);
  return add.length}
 async function newPuzzle(){
