@@ -1,6 +1,6 @@
 // CHANGE THESE THREE to match your repository
 const OWNER = 'leotheleopard';
-const REPO = 'leotheleopardnz.github.io';
+const REPO = 'leotheleopard.github.io';
 const BRANCH = 'main';
 
 const URL_ = `https://api.github.com/repos/${OWNER}/${REPO}/contents/schedule.json`;
