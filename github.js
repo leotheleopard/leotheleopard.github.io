@@ -1,7 +1,7 @@
 // CHANGE THESE THREE to match your repository
 const OWNER = 'leotheleopard';
 const REPO = 'leotheleopard.github.io';
-const BRANCH = 'main';
+const BRANCH = 'master';
 
 const URL_ = `https://api.github.com/repos/${OWNER}/${REPO}/contents/schedule.json`;
 let sha = null; // version of the file we last read
