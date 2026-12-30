@@ -1,5 +1,5 @@
 // CHANGE THESE THREE to match your repository
-const OWNER = 'leotheleopardnz';
+const OWNER = 'leotheleopard';
 const REPO = 'leotheleopardnz.github.io';
 const BRANCH = 'main';
 
