@@ -1,118 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Confused Collective Game Awards — Ballot</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tccga.css">
-<link rel="icon" type="image/x-icon" href="icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tayzed And Confused 24 Charity Stream Extravabonanza</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<main>
+  <h1>The Tayzed And Confused 24 Charity Stream Extravabonanza</h1>
+  <nav>
+    <button id="loginBtn">Log in</button>
+    <button id="add" hidden>+ Add event</button>
+    <button id="publish" hidden>Publish changes</button>
+    <button id="logout" hidden>Log out</button>
+  </nav>
+  <p id="status">Loading...</p>
+  <div id="tl"></div>
+</main>
 
-<div class="ccga-root">
-  <iframe name="hidden_iframe" title="hidden" style="display:none"></iframe>
+<dialog id="loginDlg">
+  <label>Editor key <input id="pass" type="password" autocomplete="current-password"></label>
+  <button id="doLogin">Log in</button> <button class="close">Cancel</button>
+  <p class="msg"></p>
+</dialog>
 
-  <header class="hero">
-    <h1 class="marquee">Confused Collective<br>Game Awards</h1>
-    <p class="hero-sub">Cast your ballot. Skip anything you're not sure about.</p>
-  </header>
+<dialog id="editDlg">
+  <label>Event <input id="t" maxlength="80"></label>
+  <label>Starts <select id="s"></select></label>
+  <label>Length <select id="l"></select></label>
+  <label>People (separate with commas) <input id="w" maxlength="300"></label>
+  <button id="save">Save</button> <button id="del">Delete</button> <button class="close">Cancel</button>
+  <p class="msg"></p>
+</dialog>
 
-  <form
-    id="ballotForm"
-    class="ballot"
-    action="https://docs.google.com/forms/d/e/1FAIpQLSdP1SqwT_LZkaZEC4wekmADkqsQTwuGgPCVzoh1elGLeNWS2g/formResponse"
-    method="POST"
-    target="hidden_iframe"
-  >
-    <div class="field">
-      <label for="goty">Game Of The Year</label>
-      <input id="goty" name="entry.1600279626" type="text" placeholder="Your pick for game of the year">
-    </div>
-    <div class="field">
-      <label for="dlc">DLC Of The Year</label>
-      <input id="dlc" name="entry.222006332" type="text" placeholder="Your pick for DLC of the year">
-    </div>
-    <div class="field">
-      <label for="soundtrack">Best Game Soundtrack</label>
-      <input id="soundtrack" name="entry.405372087" type="text" placeholder="The one still stuck in your head">
-    </div>
-    <div class="field">
-      <label for="replayed">Game You Replayed... Again.</label>
-      <input id="replayed" name="entry.1628886905" type="text" placeholder="The one you went back to">
-    </div>
-    <div class="field">
-      <label for="cant-stop">Game You Can't Stop Playing</label>
-      <input id="cant-stop" name="entry.569795080" type="text" placeholder="Still installed, still open">
-    </div>
-    <div class="field">
-      <label for="upcoming">Best Upcoming</label>
-      <input id="upcoming" name="entry.2120554982" type="text" placeholder="Not out yet, already hyped">
-    </div>
-    <div class="field">
-      <label for="multiplayer">Best Multiplayer</label>
-      <input id="multiplayer" name="entry.1987240120" type="text" placeholder="Better with other people">
-    </div>
-    <div class="field">
-      <label for="hidden-gem">Best Hidden Gem</label>
-      <input id="hidden-gem" name="entry.1520204588" type="text" placeholder="The one you keep recommending">
-    </div>
-
-    <div class="submit-row">
-      <span class="progress" id="progress">0 of 8 answered</span>
-      <button type="submit" class="submit-btn" id="submitBtn">
-        <span class="icon">➤</span>
-        <span id="submitLabel">Submit ballot</span>
-      </button>
-    </div>
-  </form>
-
-  <section class="done-panel" id="donePanel">
-    <div style="font-size:30px;">🏆</div>
-    <h2>Ballot submitted</h2>
-    <p>Thanks for voting — your picks are in.</p>
-    <button class="add-btn" id="startOverBtn">
-      <span class="icon">↺</span>
-      Submit another ballot
-    </button>
-  </section>
-</div>
-
-<script>
-  const form = document.getElementById('ballotForm');
-  const donePanel = document.getElementById('donePanel');
-  const progressEl = document.getElementById('progress');
-  const submitBtn = document.getElementById('submitBtn');
-  const submitLabel = document.getElementById('submitLabel');
-  const startOverBtn = document.getElementById('startOverBtn');
-  const inputs = Array.from(form.querySelectorAll('input'));
-
-  function updateProgress() {
-    const filled = inputs.filter((i) => i.value.trim().length > 0).length;
-    progressEl.textContent = filled + ' of ' + inputs.length + ' answered';
-  }
-
-  inputs.forEach((input) => input.addEventListener('input', updateProgress));
-
-  form.addEventListener('submit', function () {
-    submitBtn.disabled = true;
-    submitLabel.textContent = 'Submitting...';
-    setTimeout(function () {
-      form.classList.add('hidden');
-      donePanel.classList.add('visible');
-    }, 900);
-  });
-
-  startOverBtn.addEventListener('click', function () {
-    inputs.forEach((i) => (i.value = ''));
-    updateProgress();
-    submitBtn.disabled = false;
-    submitLabel.textContent = 'Submit ballot';
-    donePanel.classList.remove('visible');
-    form.classList.remove('hidden');
-  });
-</script>
-
+<script src="github.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
