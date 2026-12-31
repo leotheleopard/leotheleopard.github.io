@@ -40,8 +40,9 @@ function showMode() {
   editor = !!token;
   $('loginBtn').hidden = editor;
   $('add').hidden = $('publish').hidden = $('logout').hidden = !editor;
-  $('publish').disabled = !unpublished;
-  $('status').textContent = !editor ? '' : unpublished
+  $('publish').disabled = !(unpublished || peopleChanged);
+  $('peopleBtn').hidden = !editor;
+  $('status').textContent = !editor ? '' : unpublished || peopleChanged
     ? 'UNPUBLISHED CHANGES: press Publish changes so viewers can see them.'
     : 'EDIT MODE: drag a block to move it, click to change it.';
 }
@@ -53,6 +54,7 @@ async function load() {
       : await (await fetch('schedule.json?t=' + Date.now())).json();
     if (dragging || unpublished || $('editDlg').open) return;
     useData(next);
+    if (token) await loadPeople(token);
     showMode(); draw();
   } catch (e) {
     showMode(); draw();
@@ -149,7 +151,7 @@ function openEditor(ev) {
   $('t').value = ev ? ev.title : '';
   $('s').value = ev ? ev.start : 0;
   $('l').value = ev ? ev.len : 4;
-  $('w').value = ev ? ev.people : '';
+  buildPicker(split(ev && ev.people));
   $('del').hidden = !ev;
   $('editDlg').querySelector('.msg').textContent = '';
   $('editDlg').showModal();
@@ -158,7 +160,7 @@ function openEditor(ev) {
 $('add').onclick = () => openEditor(null);
 $('save').onclick = async () => {
   const ev = { id: current ? current.id : 'e' + Date.now(), title: $('t').value.trim(),
-    start: +$('s').value, len: +$('l').value, people: $('w').value.trim() };
+    start: +$('s').value, len: +$('l').value, people: ticked('picker').join(', ') };
   const msg = $('editDlg').querySelector('.msg');
   if (!ev.title) return msg.textContent = 'Give the event a name.';
   if (ev.start + ev.len > 96) return msg.textContent = 'That runs past the 24 hours.';
@@ -178,6 +180,7 @@ $('doLogin').onclick = async () => {
     useData(await readRepo(key));
     token = key;
     try { localStorage.setItem('key', key); } catch (e) {}
+    await loadPeople(key);
     $('pass').value = ''; msg.textContent = ''; $('loginDlg').close();
     showMode(); draw();
   } catch (e) { msg.textContent = e.message; }
@@ -186,25 +189,29 @@ $('pass').onkeydown = e => { if (e.key === 'Enter') $('doLogin').click(); };
 $('publish').onclick = async () => {
   $('publish').disabled = true;
   $('status').textContent = 'Publishing...';
-  const sent = events;
   try {
-    const updated = new Date().toISOString();
-    await writeRepo(token, {updated, events: sent});
-    useData({updated, events}); // keeps any edits made while publishing
-    unpublished = events !== sent;
+    const sentSchedule = unpublished;
+    if (unpublished) {
+      const sent = events, updated = new Date().toISOString();
+      await writeRepo(token, {updated, events: sent});
+      unpublished = events !== sent;
+      useData({updated, events});
+    }
+    if (peopleChanged) await writePeople(token);
     showMode();
-    if (!unpublished) $('status').textContent = 'Published. Viewers should see it in a few minutes.';
+    if (!unpublished && !peopleChanged) $('status').textContent =
+      sentSchedule ? 'Published. Viewers should see it in a few minutes.' : 'People list saved.';
   } catch (e) {
     $('publish').disabled = false;
     $('status').textContent = 'Not published: ' + e.message;
   }
 };
 $('logout').onclick = () => {
-  if (unpublished && !confirm('Discard unpublished changes?')) return;
+  if ((unpublished || peopleChanged) && !confirm('Discard unpublished changes?')) return;
   try { localStorage.removeItem('key'); } catch (e) {}
-  token = null; unpublished = false; load();
+  token = null; unpublished = false; clearPeople(); load();
 };
-window.onbeforeunload = e => { if (unpublished) e.preventDefault(); };
+window.onbeforeunload = e => { if (unpublished || peopleChanged) e.preventDefault(); };
 
 load();
 setInterval(() => { if (!token) load(); }, 60000);

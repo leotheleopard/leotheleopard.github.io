@@ -10,10 +10,11 @@
 </head>
 <body>
 <main>
-  <h1>The Tayzed And Confused 24 Charity Stream Extravabonanza</h1>
+  <h1>The Tayzed And Confused 24 Hour Charity Stream Extravabonanza</h1>
   <nav>
     <button id="loginBtn">Log in</button>
     <button id="add" hidden>+ Add event</button>
+    <button id="peopleBtn" hidden>People</button>
     <button id="publish" hidden>Publish changes</button>
     <button id="logout" hidden>Log out</button>
   </nav>
@@ -31,12 +32,23 @@
   <label>Event <input id="t" maxlength="80"></label>
   <label>Starts <select id="s"></select></label>
   <label>Length <select id="l"></select></label>
-  <label>People (separate with commas) <input id="w" maxlength="300"></label>
+  <p>People (★ = shortlisted)</p>
+  <div id="picker" style="max-height:12rem;overflow:auto;margin-bottom:10px"></div>
   <button id="save">Save</button> <button id="del">Delete</button> <button class="close">Cancel</button>
   <p class="msg"></p>
 </dialog>
 
 <script src="github.js"></script>
+<dialog id="peopleDlg">
+  <label>Person <select id="pick"></select></label>
+  <label>Name <input id="pname" maxlength="60"></label>
+  <p>Shortlist for</p>
+  <div id="shortlist" style="max-height:12rem;overflow:auto;margin-bottom:10px"></div>
+  <button id="psave">Save person</button> <button id="pdel">Delete</button> <button class="close">Close</button>
+  <p class="msg" id="pmsg"></p>
+</dialog>
+
+<script src="people.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
