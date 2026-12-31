@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T00:36:07.126Z",
+ "updated": "2026-12-31T01:40:13.895Z",
  "events": [
   {
    "id": "e5",
@@ -13,13 +13,6 @@
    "title": "Spy the Slayer",
    "start": 32,
    "len": 4,
-   "people": ""
-  },
-  {
-   "id": "e8",
-   "title": "That's Not A Hat",
-   "start": 17,
-   "len": 2,
    "people": ""
   },
   {
@@ -91,6 +84,13 @@
    "start": 19,
    "len": 5,
    "people": "Leo, Tayzed"
+  },
+  {
+   "id": "e8",
+   "title": "That's Not A Hat",
+   "start": 17,
+   "len": 2,
+   "people": "Leo, Tayzed, K8"
   }
  ]
 }
