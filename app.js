@@ -4,10 +4,19 @@ let events = [], editor = false, current = null, dragging = false, unpublished =
 let token = null;
 try { token = localStorage.getItem('key'); } catch (e) {}
 
-const clock = q => {
-  const m = (600 + q * 15) % 1440, h = Math.floor(m / 60); // starts at 10 AM
-  return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
+// When the stream starts, in AEDT (+11:00). CHANGE THE DATE to your stream day.
+const START = new Date('2027-02-06T10:00:00+11:00');
+
+// Times are shown in each viewer's own time zone
+const clock = q => new Date(START.getTime() + q * 15 * 60000)
+  .toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+
+const zone = document.createElement('p');
+zone.style.textAlign = 'center';
+zone.textContent = 'Times shown in your local time (' + new Intl.DateTimeFormat([], {timeZoneName: 'short'})
+  .formatToParts(START).find(p => p.type === 'timeZoneName').value + ')';
+$('tl').before(zone);
+
 for (let i = 0; i < 96; i++) {
   const n = i + 1, hrs = Math.floor(n / 4), mins = (n % 4) * 15;
   $('s').add(new Option(clock(i), i));
