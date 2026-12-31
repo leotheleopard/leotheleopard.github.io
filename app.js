@@ -14,6 +14,19 @@ for (let i = 0; i < 96; i++) {
   $('l').add(new Option([hrs && hrs + ' h', mins && mins + ' min'].filter(Boolean).join(' '), n));
 }
 
+// "Last updated" line above the schedule, in the viewer's own time zone
+const stamp = document.createElement('p');
+stamp.style.textAlign = 'center';
+$('tl').before(stamp);
+
+// Accepts the old format (a plain list) and the new one (with a time)
+function useData(data) {
+  events = Array.isArray(data) ? data : data.events;
+  stamp.textContent = data.updated
+    ? 'Last updated: ' + new Date(data.updated).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})
+    : '';
+}
+
 function showMode() {
   editor = !!token;
   $('loginBtn').hidden = editor;
@@ -30,7 +43,7 @@ async function load() {
     const next = token ? await readRepo(token)
       : await (await fetch('schedule.json?t=' + Date.now())).json();
     if (dragging || unpublished || $('editDlg').open) return;
-    events = next;
+    useData(next);
     showMode(); draw();
   } catch (e) {
     showMode(); draw();
@@ -153,7 +166,7 @@ $('doLogin').onclick = async () => {
   const msg = $('loginDlg').querySelector('.msg');
   if (!key) return msg.textContent = 'Paste your editor key.';
   try {
-    events = await readRepo(key);
+    useData(await readRepo(key));
     token = key;
     try { localStorage.setItem('key', key); } catch (e) {}
     $('pass').value = ''; msg.textContent = ''; $('loginDlg').close();
@@ -166,7 +179,9 @@ $('publish').onclick = async () => {
   $('status').textContent = 'Publishing...';
   const sent = events;
   try {
-    await writeRepo(token, sent);
+    const updated = new Date().toISOString();
+    await writeRepo(token, {updated, events: sent});
+    useData({updated, events}); // keeps any edits made while publishing
     unpublished = events !== sent;
     showMode();
     if (!unpublished) $('status').textContent = 'Published. Viewers should see it in a few minutes.';
