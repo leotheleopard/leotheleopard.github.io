@@ -1,13 +1,6 @@
 {
- "updated": "2027-01-01T01:42:58.753Z",
+ "updated": "2027-01-01T01:44:17.036Z",
  "events": [
-  {
-   "id": "e5",
-   "title": "Slay The Spire",
-   "start": 11,
-   "len": 5,
-   "people": ""
-  },
   {
    "id": "e7",
    "title": "Spy the Slayer",
@@ -27,13 +20,6 @@
    "title": "Jackbox Games",
    "start": 37,
    "len": 6,
-   "people": ""
-  },
-  {
-   "id": "e4",
-   "title": "Clocktower - Widdering Roses 3",
-   "start": 24,
-   "len": 8,
    "people": ""
   },
   {
@@ -79,17 +65,31 @@
    "people": "Leo, Tayzed, K8"
   },
   {
+   "id": "e1",
+   "title": "Clocktower - Widdering Roses",
+   "start": 0,
+   "len": 8,
+   "people": "Leo, Tayzed"
+  },
+  {
    "id": "e0",
-   "title": "Clocktower - Widdering Roses 1",
+   "title": "Clocktower - Widdering Roses",
    "start": 50,
    "len": 8,
    "people": "Leo, Tayzed"
   },
   {
-   "id": "e1",
-   "title": "Clocktower - Widdering Roses 2",
-   "start": 0,
+   "id": "e4",
+   "title": "Clocktower - Widdering Roses",
+   "start": 24,
    "len": 8,
+   "people": "Leo, Tayzed"
+  },
+  {
+   "id": "e5",
+   "title": "Slay The Spire",
+   "start": 11,
+   "len": 5,
    "people": "Leo, Tayzed"
   }
  ]
