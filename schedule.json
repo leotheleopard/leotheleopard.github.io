@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T01:40:13.895Z",
+ "updated": "2027-01-01T01:42:58.753Z",
  "events": [
   {
    "id": "e5",
@@ -58,20 +58,6 @@
    "people": "Leo, Tayzed"
   },
   {
-   "id": "e0",
-   "title": "Clocktower - Widdering Roses 1",
-   "start": 50,
-   "len": 8,
-   "people": "Leo, Tayzed, AFB, AA, AB?, A, BS, C, R, Y, HM, GL, L, J, V, CG"
-  },
-  {
-   "id": "e1",
-   "title": "Clocktower - Widdering Roses 2",
-   "start": 0,
-   "len": 8,
-   "people": "Leo, Tayzed, E"
-  },
-  {
    "id": "e3",
    "title": "Teaching Tayzed Crash Bandicoot",
    "start": 8,
@@ -91,6 +77,20 @@
    "start": 17,
    "len": 2,
    "people": "Leo, Tayzed, K8"
+  },
+  {
+   "id": "e0",
+   "title": "Clocktower - Widdering Roses 1",
+   "start": 50,
+   "len": 8,
+   "people": "Leo, Tayzed"
+  },
+  {
+   "id": "e1",
+   "title": "Clocktower - Widdering Roses 2",
+   "start": 0,
+   "len": 8,
+   "people": "Leo, Tayzed"
   }
  ]
 }
